@@ -9,11 +9,19 @@ The code currently contains Makefile, io.cpp, bfgs.cpp, GLtest.cpp, GL2Dtest.cpp
 
 ## Compilation and Run
 ### Compilation
-make distAngsd
+Eigen3 must be installed, or given with EIGEN=, the directory that contains eigen3/Eigen.
 
-or
+* make
 
-make EIGEN=DIRECTORY_TO_YOUR_eigen3 HTSSRC=DIRECTORY_TO_YOUR_htslib.a distAngsd
+  downloads and builds the newest htslib in ./htslib.
+
+* make HTSSRC=DIRECTORY_TO_YOUR_htslib
+
+  uses your own htslib, which must already be built.
+
+* make HTSSRC=systemwide
+
+  uses the systemwide htslib.
 ### Run
 ./distAngsd -o -method -model -inglf -outglf -vcf -mpileup -simrep -is2Dinfer -isex -p_inv -isthreading -inbin -inuchar -outbin -outuchar -numsites -RD -e -tdiv -t1 -t2 -par
 

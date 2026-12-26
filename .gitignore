@@ -3,6 +3,7 @@
 *.d
 *.dSYM/
 /distAngsd
+/htslib/
 
 # Output from runs
 distAngsdlog
