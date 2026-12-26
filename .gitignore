@@ -1,0 +1,13 @@
+# Build files
+*.o
+*.d
+*.dSYM/
+/distAngsd
+
+# Output from runs
+distAngsdlog
+
+# Editor and system files
+.DS_Store
+*.swp
+*~
