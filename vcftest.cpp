@@ -1662,79 +1662,94 @@ void vcftwoDSFS(char* fname, const char* glfname, int minind,double minfreq, str
     }
 }
 
-int CheckTable(const char* tabname, size_t &numsites, size_t &cols){
-    kstring_t *kstr = new kstring_t;
-    kstr->s = NULL;
-    kstr->l = kstr->m = 0;
+//The genotype likelihood table must have 10 likelihoods for each of the two individuals.
+static const size_t TABCOLS = 20;
+
+static void TableError(const char* tabname, const string &problem){
+    fflush(stdout);
+    fprintf(stderr,"\t Error in the table file %s: %s\n",tabname,problem.c_str());
+    fprintf(stderr,"\t Expected 20 values per site: the 10 genotype likelihoods (AA,AC,AG,AT,CC,CG,CT,GG,GT,TT) of individual 1 and then of individual 2,\n");
+    fprintf(stderr,"\t not log-scaled, and without header, chromosome or position columns.\n");
+    fprintf(stderr,"\t Output from angsd -doGlf cannot be used directly. Use -inbin 1 for binary and -inbin 0 for tab-delimited text files.\n");
+    exit(-1);
+}
+
+static void CheckLikelihood(const char* tabname, double value, size_t site){
+    if (value<0)
+        TableError(tabname,"negative value at site "+to_string(site)+"; the values look like log likelihoods, convert them with exp().");
+    if (!(value<=numeric_limits<double>::max()))
+        TableError(tabname,"value that is not a finite number at site "+to_string(site)+".");
+}
+
+static BGZF *OpenTable(const char* tabname){
+    BGZF *fp = bgzf_open(tabname,"rb");
+    if (fp == NULL){
+        fprintf(stderr,"\t Can not open the table file %s.\n",tabname);
+        exit(-1);
+    }
+    return fp;
+}
+
+int CheckTable(const char* tabname, size_t &numsites, size_t &cols, int isuchar){
+    kstring_t kstr = {0,0,NULL};
+    BGZF *fp = OpenTable(tabname);
+    int ret;
     
     numsites = 0;
-    cols = 0;
-    
-    BGZF *fp = NULL;
-    fp = bgzf_open(tabname,"rb");
-    if (fp == NULL){
-        string stabname(tabname);
-        string errs = "\t Can not open the table file "+stabname+".\n";
-        fprintf(stderr,"%s",errs.c_str());
-        bgzf_close(fp);
-        exit(-1);
-    }else{
-        while(bgzf_getline(fp,'\n',kstr)>0){
-            istringstream iss(kstr->s);
-            string word;
-            if (numsites == 0){
-                while (getline(iss,word,'\t')){
-                    cols = cols + 1;
-                }
-            }
-            numsites = numsites + 1;
+    cols = TABCOLS;
+    while ((ret = bgzf_getline(fp,'\n',&kstr))>=0){
+        size_t site = numsites+1, ncol = 1;
+        for (size_t i=0; i<kstr.l; i++)
+            if (kstr.s[i]=='\t') ncol++;
+        if (kstr.l==0) ncol = 0;
+        if (ncol != TABCOLS)
+            TableError(tabname,"line "+to_string(site)+" has "+to_string(ncol)+" tab-separated columns.");
+        char *c = kstr.s, *end;
+        for (size_t j=0; j<TABCOLS; j++){
+            double value = strtod(c,&end);
+            if (end==c || (*end!='\t' && *end!='\0'))
+                TableError(tabname,"line "+to_string(site)+", column "+to_string(j+1)+" is not a number.");
+            if (isuchar && !(value>=0 && value<=255 && value==(int)value))
+                TableError(tabname,"line "+to_string(site)+", column "+to_string(j+1)+" is not an integer from 0 to 255, as -inuchar 1 requires.");
+            CheckLikelihood(tabname,value,site);
+            c = end+1;
         }
-        if (numsites == 0){
-            fprintf(stderr,"\t No data in the table file.\n");
-            bgzf_close(fp);
-            exit(-1);
-        }else{
-            //            cout << numsites << cols << "\n";
-            //            cout << "hello" << "\n";
-            bgzf_close(fp);
-        }
+        numsites = site;
     }
-    //    cout << "hello" << "\n";
-    //    cout << numsites << "\n";
+    if (ret < -1) TableError(tabname,"the file could not be read; it may be damaged.");
+    if (numsites == 0) TableError(tabname,"no data.");
+    free(kstr.s);
+    bgzf_close(fp);
     return 0;
 }
 
-int CheckTablebin(const char* tabname, size_t &numsites, size_t &cols, size_t ind, int isuchar){
-    cols = ind*10;
+int CheckTablebin(const char* tabname, size_t &numsites, size_t &cols, int isuchar){
+    BGZF *fp = OpenTable(tabname);
+    size_t size = TABCOLS*(isuchar ? sizeof(uchar) : sizeof(double));
+    char buf[TABCOLS*sizeof(double)];
+    ssize_t ret;
+    
     numsites = 0;
-    BGZF *fp = NULL;
-    fp = bgzf_open(tabname,"rb");
-    uchar u[20];
-    double d[20];
-    if (fp == NULL){
-        string stabname(tabname);
-        string errs = "\t Can not open the table file "+stabname+".\n";
-        fprintf(stderr,"%s",errs.c_str());
-        bgzf_close(fp);
-        exit(-1);
-    }else{
-        if (isuchar){
-            while(bgzf_read(fp,u,sizeof(uchar)*cols)){
-                numsites = numsites + 1;
-            }
-        }else{
-            while(bgzf_read(fp,d,sizeof(double)*cols)){
-                numsites = numsites + 1;
-            }
+    cols = TABCOLS;
+    while ((ret = bgzf_read(fp,buf,size))>0){
+        if (!isuchar && numsites == 0){
+            ssize_t ntext = 0;
+            for (ssize_t i=0; i<ret; i++)
+                if ((buf[i]>=32 && buf[i]<127) || buf[i]=='\t' || buf[i]=='\n' || buf[i]=='\r') ntext++;
+            if (ntext == ret) TableError(tabname,"this is a text file, but it is read as binary; use -inbin 0.");
         }
-        if (numsites == 0){
-            fprintf(stderr,"\t No data in the table file.\n");
-            bgzf_close(fp);
-            exit(-1);
-        }else{
-            bgzf_close(fp);
+        if ((size_t)ret != size)
+            TableError(tabname,"the size does not match 20 values per site.");
+        numsites = numsites+1;
+        if (!isuchar){
+            double d[TABCOLS];
+            memcpy(d,buf,size);
+            for (size_t j=0; j<TABCOLS; j++) CheckLikelihood(tabname,d[j],numsites);
         }
     }
+    if (ret < 0) TableError(tabname,"the file could not be read; it may be damaged.");
+    if (numsites == 0) TableError(tabname,"no data.");
+    bgzf_close(fp);
     return 0;
 }
 
@@ -1809,9 +1824,9 @@ void tabletwoDSFS(const char* tabname, double par[9], int isthreading, int inuch
     size_t numsites = 0;
     size_t cols = 0;
     if (inbinary){
-        CheckTablebin(tabname, numsites, cols, 2, inuchar);
+        CheckTablebin(tabname, numsites, cols, inuchar);
     }else{
-        CheckTable(tabname, numsites, cols);
+        CheckTable(tabname, numsites, cols, inuchar);
     }
     
     double **GLDATA;
