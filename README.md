@@ -1,4 +1,7 @@
-#a [![test](https://github.com/lz398/distAngsd/actions/workflows/make.yml/badge.svg)](https://github.com/lz398/distAngsd/actions/workflows/make.yml) distAngsd
+[![test](https://github.com/lz398/distAngsd/actions/workflows/make.yml/badge.svg)](https://github.com/lz398/distAngsd/actions/workflows/make.yml)
+
+# distAngsd
+
 # This is a test version, and please let us know if there is any problem while running the code. Thanks a lot!
 ## Descriptions
 <strong>distAngsd</strong> is a software to simulate and infer phylogenetic relationships between two individuals, in which two novel methods (i.e., geno and nuc) are proposed. A bunch of other methods are also implemented, e.g., RandomSEQ, ConsensusSEQ, AmbiguityGT and NoAmbiguity for comparisons. The software can both conduct simulation and analyses real vcf/bcf file given reliable genotype likelihoods are calculated.
@@ -9,6 +12,12 @@ The code currently contains Makefile, io.cpp, bfgs.cpp, GLtest.cpp, GL2Dtest.cpp
 
 ## Compilation and Run
 ### Compilation
+zlib, bzip2, lzma and curl are needed by htslib. On Debian/Ubuntu:
+
+    sudo apt-get install zlib1g-dev libbz2-dev liblzma-dev libcurl4-openssl-dev
+
+macOS already has them with the Xcode command line tools.
+
 * make
 
   downloads and builds the newest htslib in ./htslib.
@@ -64,7 +73,7 @@ One and only one of the following three options must be provided to specify whet
 
 * -t1 -t2 are defined as manuscript. The default values of t1 and t2 are 0.4 and 0.25, correspondingly.
 
-* -par gives comma-delimited 9 parameters (first 5 for symmetric matrix and last 4 for stationary distribution) for GTR model, and the last 4 as a distribution will be normalised automatically.
+* -par gives comma-delimited 9 parameters (first 5 for symmetric matrix and last 4 for stationary distribution) for GTR model, and the last 4 as a distribution will be normalised automatically. All 4 must be greater than 0.
 
 ## Preparation and Command Examples
 * Simulation
