@@ -79,4 +79,4 @@ clean:
 
 test:
 	echo "Only subset of analyses is being tested";
-	cd test; ./testAll.sh;
+	cd test && ./testAll.sh && ./testFormat.sh
