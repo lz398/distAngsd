@@ -1,19 +1,34 @@
-#a [![test](https://github.com/lz398/distAngsd/actions/workflows/make.yml/badge.svg)](https://github.com/lz398/distAngsd/actions/workflows/make.yml) distAngsd
+[![test](https://github.com/lz398/distAngsd/actions/workflows/make.yml/badge.svg)](https://github.com/lz398/distAngsd/actions/workflows/make.yml)
+
+# distAngsd
+
 # This is a test version, and please let us know if there is any problem while running the code. Thanks a lot!
 ## Descriptions
 <strong>distAngsd</strong> is a software to simulate and infer phylogenetic relationships between two individuals, in which two novel methods (i.e., geno and nuc) are proposed. A bunch of other methods are also implemented, e.g., RandomSEQ, ConsensusSEQ, AmbiguityGT and NoAmbiguity for comparisons. The software can both conduct simulation and analyses real vcf/bcf file given reliable genotype likelihoods are calculated.
 
 The software can do 1-d simulation and inference (only genetic distance <em>t</em> estimation), 2-d simulation and inference (genetic distance <em>t</em> and invariable sites proportion <em>p_inv</em> joint estimation), vcf file read and inference, genotype likelihood table read and inference. Both JC69 are GTR models can be considered. Genotype likelihood and inference logs can be recored either in the format of txt.gz or bin.
 
-The code currently contains Makefile, io.cpp, bfgs.cpp, GLtest.cpp, GL2Dtest.cpp, ExistingMethods.cpp, vcftest.cpp, mpileup.cpp, GL-Reads.cpp, io.h, bfgs.h, GLtest.h, GL2Dtest.h, ExistingMethods.h vcftest.h, mpileup.h, and GL-Reads.h.
+The code currently contains Makefile, io.cpp, bfgs.cpp, GLtest.cpp, GL2Dtest.cpp, ExistingMethods.cpp, vcftest.cpp, mpileup.cpp, GL-Reads.cpp, io.h, bfgs.h, GLtest.h, GL2Dtest.h, ExistingMethods.h vcftest.h, mpileup.h, eigen_stub.h, and GL-Reads.h.
 
 ## Compilation and Run
 ### Compilation
-make distAngsd
+zlib, bzip2, lzma and curl are needed by htslib. On Debian/Ubuntu:
 
-or
+    sudo apt-get install zlib1g-dev libbz2-dev liblzma-dev libcurl4-openssl-dev
 
-make EIGEN=DIRECTORY_TO_YOUR_eigen3 HTSSRC=DIRECTORY_TO_YOUR_htslib.a distAngsd
+macOS already has them with the Xcode command line tools.
+
+* make
+
+  downloads and builds the newest htslib in ./htslib.
+
+* make HTSSRC=DIRECTORY_TO_YOUR_htslib
+
+  uses your own htslib, which must already be built.
+
+* make HTSSRC=systemwide
+
+  uses the systemwide htslib.
 ### Run
 ./distAngsd -o -method -model -inglf -outglf -vcf -mpileup -simrep -is2Dinfer -isex -p_inv -isthreading -inbin -inuchar -outbin -outuchar -numsites -RD -e -tdiv -t1 -t2 -par
 
@@ -58,7 +73,7 @@ One and only one of the following three options must be provided to specify whet
 
 * -t1 -t2 are defined as manuscript. The default values of t1 and t2 are 0.4 and 0.25, correspondingly.
 
-* -par gives comma-delimited 9 parameters (first 5 for symmetric matrix and last 4 for stationary distribution) for GTR model, and the last 4 as a distribution will be normalised automatically.
+* -par gives comma-delimited 9 parameters (first 5 for symmetric matrix and last 4 for stationary distribution) for GTR model, and the last 4 as a distribution will be normalised automatically. All 4 must be greater than 0.
 
 ## Preparation and Command Examples
 * Simulation

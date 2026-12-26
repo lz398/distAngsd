@@ -6,7 +6,6 @@
 #include "shared.h"
 
 using namespace std;
-using namespace Eigen;
 
 /*Randomness Generators*/
 int static z_rndu=137;
