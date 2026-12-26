@@ -2,6 +2,9 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include <cassert>
+#include <cstring>
+#include <limits>
 #include <htslib/vcf.h>
 
 

@@ -5,6 +5,7 @@
 //  Created by Lei Zhao on 24/11/2021.
 //
 #include <iostream>
+#include <cstring>
 #include "shared.h"
 #include "GLtest.h"
 #include "GL2Dtest.h"
