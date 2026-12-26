@@ -1,6 +1,5 @@
 #include <iostream>
-#include <eigen3/Eigen/Core>
-#include <eigen3/Eigen/Eigenvalues>
+#include "eigen_stub.h"
 #include <unistd.h>
 #include <htslib/bgzf.h>
 #include <htslib/kstring.h>
@@ -188,7 +187,7 @@ void diagonalizeGTR( double *par)
 {
     double stand;
     
-    MatrixXd A(4,4);
+    Matrix4d A;
     A(0,0)= 0.0; A(0,1) =  par[0];   A(0,2) = par[1]; A(0,3) = par[2];
     A(1,0) = par[0]; A(1,1) =  0.0;  A(1,2) = par[3]; A(1,3) = par[4];
     A(2,0) = par[1]; A(2,1) =  par[3];   A(2,2) = 0.0; A(2,3) = 1.0;
@@ -224,30 +223,9 @@ void diagonalizeGTR( double *par)
      printf("\n");
      }*/
     
-    EigenSolver<MatrixXd> es(A);
-    VectorXcd RVAL(4);
-    VectorXd  RIVAL(4);
-    MatrixXcd RVEC(4,4);
-    MatrixXd  RIVEC(4,4);
-    RVAL=es.eigenvalues();
-    RRVAL=RVAL.real();
-    RIVAL=RVAL.imag();
-    RVEC=es.eigenvectors();
-    RRVEC=RVEC.real();
-    RIVEC=RVEC.imag();
-    
-    if (abs(RRVAL.maxCoeff())>1e-8 || RIVAL.norm()>1e-8){
-        std::cout<<RRVAL;
-        printf("Transitions matrix did not converge or contained non-real values!\n");
+    if (eigen_reversible(A, pi, RRVAL, LRVEC, RRVEC) != 0){
+        printf("Could not diagonalize transition matrix! All base frequencies must be positive\n");
         exit(-1);
-    }
-    LRVEC=RRVEC;
-    
-    if (RRVEC.determinant()==0){
-        printf("Could not invert matrix!\nResults may not be reliable!\n");
-        exit(-1);
-    }else{
-        RRVEC=RRVEC.inverse();
     }
     //if (eigen(1, A[0], 4, RRVAL, RIVAL, RRVEC[0], RIVEC[0], workspace) != 0){
     //    printf("Transitions matrix did not converge or contained non-real values!\n");
@@ -265,7 +243,7 @@ void diagonalizeGTR( double *par)
 
 void gettransitionprobmatGTR(double t)
 {
-    VectorXd EXPOS(4);
+    Vector4d EXPOS;
     int i, j, k;
     
     for (k=0; k<4; k++)

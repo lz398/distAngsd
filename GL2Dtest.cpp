@@ -213,7 +213,7 @@ double parlikeGLwithtwoDSFSWithInvSite(double twoDSFS[10][10], double t, double 
 //
 void gettransitionprobmatGTR_grad(double t)
 {
-    VectorXd EXPOSdt(4);
+    Vector4d EXPOSdt;
     int i, j, k;
     
     for (k=0; k<4; k++)

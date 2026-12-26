@@ -5,12 +5,10 @@
 
 The software can do 1-d simulation and inference (only genetic distance <em>t</em> estimation), 2-d simulation and inference (genetic distance <em>t</em> and invariable sites proportion <em>p_inv</em> joint estimation), vcf file read and inference, genotype likelihood table read and inference. Both JC69 are GTR models can be considered. Genotype likelihood and inference logs can be recored either in the format of txt.gz or bin.
 
-The code currently contains Makefile, io.cpp, bfgs.cpp, GLtest.cpp, GL2Dtest.cpp, ExistingMethods.cpp, vcftest.cpp, mpileup.cpp, GL-Reads.cpp, io.h, bfgs.h, GLtest.h, GL2Dtest.h, ExistingMethods.h vcftest.h, mpileup.h, and GL-Reads.h.
+The code currently contains Makefile, io.cpp, bfgs.cpp, GLtest.cpp, GL2Dtest.cpp, ExistingMethods.cpp, vcftest.cpp, mpileup.cpp, GL-Reads.cpp, io.h, bfgs.h, GLtest.h, GL2Dtest.h, ExistingMethods.h vcftest.h, mpileup.h, eigen_stub.h, and GL-Reads.h.
 
 ## Compilation and Run
 ### Compilation
-Eigen3 must be installed, or given with EIGEN=, the directory that contains eigen3/Eigen.
-
 * make
 
   downloads and builds the newest htslib in ./htslib.

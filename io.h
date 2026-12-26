@@ -11,8 +11,7 @@
 #include <stdio.h>
 #include <iostream>
 #include <cmath>
-#include <eigen3/Eigen/Core>
-#include <eigen3/Eigen/Eigenvalues>
+#include "eigen_stub.h"
 #include <string>
 #include <sstream>
 #include <fstream>

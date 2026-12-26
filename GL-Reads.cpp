@@ -1,6 +1,5 @@
 #include <string>
-#include <eigen3/Eigen/Core>
-#include <eigen3/Eigen/Eigenvalues>
+#include "eigen_stub.h"
 #include<htslib/bgzf.h>
 #include<htslib/kstring.h>
 
@@ -15,8 +14,8 @@
 //Inference
 double tole=1e-6;
 
-MatrixXd RRVEC(4,4), LRVEC(4,4), PMAT(4,4), PMATdt(4,4), PMATdt2(4,4);
-VectorXd RRVAL(4), pi(4); /*RRVEC and LRVEC are globals used by
+Matrix4d RRVEC, LRVEC, PMAT, PMATdt, PMATdt2;
+Vector4d RRVAL, pi; /*RRVEC and LRVEC are globals used by
                            diagonalizeGTR and gettransitionprobmatGTR.
                            PMAT and pi is the transition probability matrix and stationary distcb., respectively, accessed by diagonalizeGTR and gettransitionprobmatGTR and pijtGTR.
                            */

@@ -8,13 +8,13 @@
 #ifndef special_h
 #define special_h
 #include <vector>
-#include <eigen3/Eigen/Core>
+#include "eigen_stub.h"
 #include <htslib/bgzf.h>
 
 extern double tole;
 
-extern Eigen::MatrixXd RRVEC, LRVEC, PMAT, PMATdt, PMATdt2;
-extern Eigen::VectorXd RRVAL, pi; /*RRVEC and LRVEC are globals used by
+extern Matrix4d RRVEC, LRVEC, PMAT, PMATdt, PMATdt2;
+extern Vector4d RRVAL, pi; /*RRVEC and LRVEC are globals used by
                            diagonalizeGTR and gettransitionprobmatGTR.
                            PMAT and pi is the transition probability matrix and stationary distcb., respectively, accessed by diagonalizeGTR and gettransitionprobmatGTR and pijtGTR.
                            */

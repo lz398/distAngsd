@@ -36,11 +36,6 @@ LIBHTS := $(HTSSRC)/libhts.a
 LIBS := $(LIBHTS) $(LIBS)
 endif
 
-ifdef EIGEN
-$(info EIGEN defined)
-INCS += -I"$(realpath $(EIGEN))"
-endif
-
 HTSLIB_URL    = https://github.com/samtools/htslib.git
 HTSLIB_BRANCH = develop
 
